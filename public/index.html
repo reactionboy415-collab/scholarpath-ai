@@ -53,7 +53,6 @@
       transition: background 0.35s var(--ease), color 0.3s var(--ease);
     }
 
-    /* Editorial Orbital Arcs & Monochrome Spheres (Mr L Production inspired) */
     .orbit-bg {
       position: fixed;
       inset: 0;
@@ -61,11 +60,7 @@
       pointer-events: none;
       overflow: hidden;
     }
-    .orbit-bg svg {
-      width: 100%;
-      height: 100%;
-      opacity: 0.75;
-    }
+    .orbit-bg svg { width: 100%; height: 100%; opacity: 0.75; }
     .sphere {
       position: fixed;
       border-radius: 50%;
@@ -75,34 +70,13 @@
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.28);
       transition: transform 0.2s linear;
     }
-    .sphere-sm {
-      width: 140px; height: 140px;
-      top: 170px; left: 10%;
-    }
-    .sphere-lg {
-      width: 340px; height: 340px;
-      top: 80px; right: -110px;
-    }
-    .sphere-floor {
-      width: 520px; height: 520px;
-      bottom: -360px; left: -120px;
-    }
+    .sphere-sm { width: 140px; height: 140px; top: 170px; left: 10%; }
+    .sphere-lg { width: 340px; height: 340px; top: 80px; right: -110px; }
+    .sphere-floor { width: 520px; height: 520px; bottom: -360px; left: -120px; }
 
-    .wrap {
-      position: relative;
-      z-index: 2;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 22px;
-    }
+    .wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 0 22px; }
 
-    /* Minimal Centered Editorial Nav */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      padding: 18px 22px;
-    }
+    header { position: sticky; top: 0; z-index: 40; padding: 18px 22px; }
     .nav {
       max-width: 1180px;
       margin: 0 auto;
@@ -123,13 +97,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.84rem; color: var(--muted); }
     .nav-links a {
       text-decoration: none;
       color: var(--muted);
@@ -138,10 +106,7 @@
       border-bottom: 1.5px solid transparent;
       transition: color 0.2s, border-color 0.2s;
     }
-    .nav-links a:hover, .nav-links a.active {
-      color: var(--ink);
-      border-bottom-color: var(--ink);
-    }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); border-bottom-color: var(--ink); }
     .nav-sep { color: var(--line); }
 
     .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -185,7 +150,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Hero (Mr L Production Typography) */
     .hero {
       min-height: 76vh;
       display: flex;
@@ -243,14 +207,8 @@
       border-bottom: 1px solid var(--line);
       width: min(520px, 92%);
     }
-    .hero-sub {
-      max-width: 460px;
-      font-size: 0.95rem;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
+    .hero-sub { max-width: 460px; font-size: 0.95rem; color: var(--muted); margin-bottom: 24px; }
 
-    /* Simple 1-Line Agent Command Bar */
     .cmd-bar {
       width: min(640px, 100%);
       display: flex;
@@ -272,12 +230,7 @@
       outline: none;
       min-width: 0;
     }
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
+    .preset-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .chip {
       padding: 6px 14px;
       border-radius: 999px;
@@ -289,13 +242,8 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .chip:hover, .chip.active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-    }
+    .chip:hover, .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-    /* 4-Agent Pipeline Strip */
     .section { padding: 42px 0; }
     .agents-grid {
       display: grid;
@@ -321,15 +269,9 @@
       color: var(--soft);
       margin-bottom: 6px;
     }
-    .agent-name {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.96rem;
-      margin-bottom: 2px;
-    }
+    .agent-name { font-family: var(--font-display); font-weight: 700; font-size: 0.96rem; margin-bottom: 2px; }
     .agent-detail { font-size: 0.78rem; color: var(--muted); }
 
-    /* Output Grid */
     .out-grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -386,33 +328,15 @@
     }
     .ai-box p { font-size: 0.9rem; line-height: 1.6; }
 
-    .match-item {
-      padding: 13px 0;
-      border-bottom: 1px solid var(--line-soft);
-    }
+    .match-item { padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
     .match-item:last-child { border-bottom: none; }
-    .match-title {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 3px;
-    }
+    .match-title { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 0.9rem; margin-bottom: 3px; }
     .match-est { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
     .match-tip { font-size: 0.82rem; color: var(--muted); }
 
-    details.tune {
-      margin-top: 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    details.tune { margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
     details.tune summary { cursor: pointer; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
-    .tune-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .tune-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .tune-grid label { display: block; font-size: 0.7rem; margin-bottom: 3px; }
     .tune-grid input {
       width: 100%;
@@ -493,7 +417,7 @@
       <p class="hero-sub">One prompt. Four specialized agents estimate tuition, calculate loan EMI, match scholarships, and build your step-by-step roadmap.</p>
 
       <div class="cmd-bar">
-        <input id="goalInput" type="text" placeholder="e.g., B.Tech CS, 4 yrs, 2.5L savings..." value="B.Tech CS, 4 yrs, 2.5L savings" />
+        <input id="goalInput" type="text" placeholder="e.g., Robotics Engineering, 0 saving" value="B.Tech CS, 4 yrs, 2.5L savings" />
         <button id="runBtn" class="pill-btn">Run Agents →</button>
       </div>
 
@@ -601,8 +525,8 @@
     const $ = (id) => document.getElementById(id);
     let chart = null;
     let lastPlan = null;
+    let useManual = false;
 
-    // Theme Toggle
     const themeToggle = $("themeToggle");
     const saved = localStorage.getItem("sp_ed_theme") || "light";
     document.documentElement.setAttribute("data-theme", saved);
@@ -615,7 +539,6 @@
       if (lastPlan) renderChart(lastPlan);
     };
 
-    // Subtle scroll parallax on monochrome spheres
     window.addEventListener("scroll", () => {
       const y = window.scrollY;
       $("sp1").style.transform = `translateY(${y * 0.12}px)`;
@@ -630,11 +553,21 @@
       bba:    { goal: "BBA Commerce, 3 yrs, 2L savings", annualTuition: 90000, annualLiving: 60000, years: 3, familySavings: 200000, scholarships: 50000, loanRatePct: 9.5 }
     };
 
+    // Typing a new goal disables manual override so old preset numbers never leak
+    $("goalInput").addEventListener("input", () => {
+      useManual = false;
+      document.querySelectorAll(".chip[data-preset]").forEach((b) => b.classList.remove("active"));
+    });
+    ["annualTuition", "annualLiving", "years", "familySavings", "scholarships", "loanRatePct"].forEach((id) => {
+      $(id).addEventListener("input", () => { useManual = true; });
+    });
+
     document.querySelectorAll(".chip[data-preset]").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".chip[data-preset]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const p = PRESETS[btn.dataset.preset];
+        useManual = true;
         $("goalInput").value = p.goal;
         $("annualTuition").value = p.annualTuition;
         $("annualLiving").value = p.annualLiving;
@@ -698,6 +631,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             goal: $("goalInput").value,
+            useManual,
             annualTuition: Number($("annualTuition").value),
             annualLiving: Number($("annualLiving").value),
             years: Number($("years").value),
@@ -712,6 +646,14 @@
 
         const p = data.plan;
         lastPlan = p;
+
+        // Sync fine-tune inputs so displayed values always match Agent 1
+        $("annualTuition").value = p.annualTuition;
+        $("annualLiving").value = p.annualLiving;
+        $("years").value = p.years;
+        $("familySavings").value = p.familySavings;
+        $("scholarships").value = p.scholarships;
+
         data.agents.forEach((a, i) => {
           setAgentState(i, "Done", false);
           document.querySelector(`.agent-card[data-idx="${i}"] .agent-detail`).textContent = a.detail;
