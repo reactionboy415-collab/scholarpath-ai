@@ -78,16 +78,50 @@ function releaseSlot() {
   }
 }
 
-// --- Stage 1: Deterministic Education Cost & Loan EMI Engine ---
-function calculatePlan({ annualTuition, annualLiving, years, familySavings, scholarships, loanRatePct, loanTenureYears, stream }) {
+// --- AGENT 1: Goal Parser & Cost Estimator ---
+function agentCostEstimator(input) {
+  const g = (input.goal || "").toLowerCase();
+  let stream = input.stream || "B.Tech / CS";
+  let annualTuition = Number(input.annualTuition || 150000);
+  let annualLiving = Number(input.annualLiving || 80000);
+  let years = Number(input.years || 4);
+  let familySavings = Number(input.familySavings || 250000);
+  let scholarships = Number(input.scholarships || 150000);
+
+  if (g.includes("mbbs") || g.includes("med") || g.includes("doctor")) {
+    stream = "MBBS / Medical"; annualTuition = 450000; annualLiving = 120000; years = 5;
+  } else if (g.includes("abroad") || g.includes("ms ") || g.includes("usa") || g.includes("uk")) {
+    stream = "MS Abroad"; annualTuition = 1600000; annualLiving = 900000; years = 2;
+  } else if (g.includes("bba") || g.includes("bcom") || g.includes("commerce")) {
+    stream = "BBA / Commerce"; annualTuition = 90000; annualLiving = 60000; years = 3;
+  }
+
+  const lakhMatch = g.match(/(\d+(?:\.\d+)?)\s*(?:l|lakh|lakhs)/i);
+  if (lakhMatch && g.includes("sav")) {
+    familySavings = Math.round(Number(lakhMatch[1]) * 100000);
+  }
+
   const totalTuition = annualTuition * years;
   const totalLiving = annualLiving * years;
   const totalCost = totalTuition + totalLiving;
-  const totalCovered = familySavings + scholarships;
-  const fundingGap = Math.max(0, totalCost - totalCovered);
 
+  return {
+    stream, years, annualTuition, annualLiving,
+    totalTuition: Math.round(totalTuition),
+    totalLiving: Math.round(totalLiving),
+    totalCost: Math.round(totalCost),
+    familySavings: Math.round(familySavings),
+    scholarships: Math.round(scholarships)
+  };
+}
+
+// --- AGENT 2: Funding Gap & Loan EMI Calculator ---
+function agentGapAndEmi(cost, loanRatePct = 9.5, loanTenureYears = 7) {
+  const totalCovered = cost.familySavings + cost.scholarships;
+  const fundingGap = Math.max(0, cost.totalCost - totalCovered);
   const monthlyRate = (loanRatePct / 100) / 12;
   const months = loanTenureYears * 12;
+
   let monthlyEmi = 0;
   if (fundingGap > 0 && monthlyRate > 0) {
     monthlyEmi = (fundingGap * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
@@ -95,50 +129,51 @@ function calculatePlan({ annualTuition, annualLiving, years, familySavings, scho
     monthlyEmi = fundingGap / months;
   }
 
-  const totalLoanRepayment = monthlyEmi * months;
-  const totalInterest = Math.max(0, totalLoanRepayment - fundingGap);
+  const totalRepayment = monthlyEmi * months;
+  const totalInterest = Math.max(0, totalRepayment - fundingGap);
 
   return {
-    stream,
-    years,
-    totalTuition: Math.round(totalTuition),
-    totalLiving: Math.round(totalLiving),
-    totalCost: Math.round(totalCost),
-    familySavings: Math.round(familySavings),
-    scholarships: Math.round(scholarships),
+    ...cost,
     fundingGap: Math.round(fundingGap),
     loanRatePct,
     loanTenureYears,
     monthlyEmi: Math.round(monthlyEmi),
     totalInterest: Math.round(totalInterest),
-    totalLoanRepayment: Math.round(totalLoanRepayment)
+    totalRepayment: Math.round(totalRepayment)
   };
 }
 
-// --- Stage 2: Strict Prompting for Kraya AI ---
+// --- AGENT 3: Scholarship & Aid Matcher ---
+function agentScholarshipMatcher(plan) {
+  const items = [
+    { name: "National Merit / Need-Based Portal", est: "₹25,000 – ₹75,000/yr", tip: "Apply before institutional deadlines with income & mark sheets." },
+    { name: "College / Alumni Merit Waiver", est: "10% – 50% tuition", tip: "Target entrance rank cutoffs and submit separate financial aid forms." },
+    { name: "Campus Assistantship / Work-Study", est: "₹5,000 – ₹12,000/mo", tip: "Covers a large portion of annual living expenses without adding debt." }
+  ];
+  if (plan.stream.includes("Abroad")) {
+    items.unshift({ name: "International Graduate Fellowship", est: "₹3L – ₹10L total", tip: "Prepare SOP & recommendation letters 6–9 months early." });
+  }
+  return items.slice(0, 3);
+}
+
+// --- AGENT 4: Action Strategist (Kraya AI + Fallback) ---
 function buildPrompt(p) {
   return [
-    `ACT AS A PRACTICAL STUDENT FINANCIAL AID MENTOR.`,
+    `ACT AS A PRACTICAL STUDENT FINANCIAL AID STRATEGIST.`,
     `Do NOT say "our team will share details", do NOT sell anything, do NOT promise guaranteed scholarships.`,
-    `Give a crisp 4-sentence action plan for a student based ONLY on these exact numbers:`,
-    `- Program/Stream: ${p.stream} (${p.years} years)`,
-    `- Total Estimated Cost: ₹${p.totalCost.toLocaleString("en-IN")} (Tuition ₹${p.totalTuition.toLocaleString("en-IN")} + Living ₹${p.totalLiving.toLocaleString("en-IN")})`,
-    `- Covered (Savings + Scholarships): ₹${(p.familySavings + p.scholarships).toLocaleString("en-IN")}`,
-    `- Funding Gap (Loan Needed): ₹${p.fundingGap.toLocaleString("en-IN")}`,
-    `- Estimated Loan EMI: ₹${p.monthlyEmi.toLocaleString("en-IN")}/month for ${p.loanTenureYears} yrs at ${p.loanRatePct}% (Interest: ₹${p.totalInterest.toLocaleString("en-IN")})`,
-    `Suggest 2 practical steps to shrink the gap (merit/need scholarships, part-time work, or lower living costs).`
+    `Write 3 short, direct sentences summarizing this student plan:`,
+    `- Program: ${p.stream} (${p.years} yrs)`,
+    `- Total Cost: ₹${p.totalCost.toLocaleString("en-IN")} | Savings+Scholarships: ₹${(p.familySavings + p.scholarships).toLocaleString("en-IN")}`,
+    `- Funding Gap (Loan): ₹${p.fundingGap.toLocaleString("en-IN")} | Est EMI: ₹${p.monthlyEmi.toLocaleString("en-IN")}/mo (${p.loanTenureYears} yrs @ ${p.loanRatePct}%)`,
+    `Give 2 concrete actions to reduce borrowing.`
   ].join("\n");
 }
 
 function buildFallbackAdvice(p) {
   if (p.fundingGap === 0) {
-    return `Your ${p.stream} plan (${p.years} years, total ₹${p.totalCost.toLocaleString("en-IN")}) is fully covered by savings and scholarships with no loan needed. Keep a small emergency buffer for books, exam fees, and unexpected living costs.`;
+    return `Your ${p.stream} plan (${p.years} years, ₹${p.totalCost.toLocaleString("en-IN")}) is fully covered by savings and scholarships with no loan required. Keep a modest emergency buffer for books, exam fees, and unexpected costs.`;
   }
-  return [
-    `For your ${p.stream} degree (${p.years} years), total estimated cost is ₹${p.totalCost.toLocaleString("en-IN")}, leaving a funding gap of ₹${p.fundingGap.toLocaleString("en-IN")} after savings and scholarships.`,
-    `Covering this via an education loan at ${p.loanRatePct}% for ${p.loanTenureYears} years puts your estimated EMI around ₹${p.monthlyEmi.toLocaleString("en-IN")}/month (total interest ₹${p.totalInterest.toLocaleString("en-IN")}).`,
-    `To shrink that gap, apply early to merit and need-based scholarships, explore campus assistantships, and compare shared housing options before borrowing.`
-  ].join(" ");
+  return `Your ${p.stream} plan totals ₹${p.totalCost.toLocaleString("en-IN")}, leaving an estimated funding gap of ₹${p.fundingGap.toLocaleString("en-IN")} (roughly ₹${p.monthlyEmi.toLocaleString("en-IN")}/month EMI over ${p.loanTenureYears} years at ${p.loanRatePct}%). To cut interest, apply early to merit and need-based waivers, compare shared housing to lower living costs, and explore campus work-study before borrowing.`;
 }
 
 function sanitizeReply(text, plan) {
@@ -168,10 +203,10 @@ async function callKrayaAI(promptText) {
         org_slug: KRAYA_ORG_SLUG,
         chat: [{ from: "other", message: promptText, timestamp: Date.now() }],
         lead: {
-          name: "ScholarPath Mentor",
+          name: "ScholarPath Strategist",
           pipeline_id: KRAYA_PIPELINE_ID,
           stage_id: KRAYA_STAGE_ID,
-          notes: "Return a practical student financial aid action plan with zero sales filler.",
+          notes: "Return a concise student financial aid action plan with zero sales filler.",
           attributes: { Course: "" }
         },
         channel: ""
@@ -217,20 +252,11 @@ export default async function handler(req, res) {
     }
 
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const input = {
-      stream: String(body.stream || "B.Tech / CS").slice(0, 40),
-      annualTuition: Math.max(0, Number(body.annualTuition || 150000)),
-      annualLiving: Math.max(0, Number(body.annualLiving || 80000)),
-      years: Math.min(6, Math.max(1, Number(body.years || 4))),
-      familySavings: Math.max(0, Number(body.familySavings || 250000)),
-      scholarships: Math.max(0, Number(body.scholarships || 150000)),
-      loanRatePct: Math.min(18, Math.max(0, Number(body.loanRatePct ?? 9.5))),
-      loanTenureYears: Math.min(15, Math.max(1, Number(body.loanTenureYears || 7)))
-    };
+    const cost = agentCostEstimator(body);
+    const plan = agentGapAndEmi(cost, Number(body.loanRatePct ?? 9.5), Number(body.loanTenureYears || 7));
+    const matches = agentScholarshipMatcher(plan);
 
-    const plan = calculatePlan(input);
-    const cacheKey = crypto.createHash("sha256").update(JSON.stringify(input)).digest("hex");
-
+    const cacheKey = crypto.createHash("sha256").update(JSON.stringify(plan)).digest("hex");
     const cached = resultCache.get(cacheKey);
     if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
       const nextQuota = { count: quota.count + 1, day: quota.day };
@@ -239,7 +265,14 @@ export default async function handler(req, res) {
         ok: true,
         mode: `${cached.mode} + cached`,
         plan,
+        matches,
         aiAdvice: cached.aiAdvice,
+        agents: [
+          { name: "Cost Estimator", status: "done", detail: `₹${(plan.totalCost / 100000).toFixed(2)}L total` },
+          { name: "Gap & EMI Agent", status: "done", detail: `₹${plan.monthlyEmi.toLocaleString("en-IN")}/mo` },
+          { name: "Scholarship Matcher", status: "done", detail: `${matches.length} paths matched` },
+          { name: "Action Strategist", status: "done", detail: "Cached summary" }
+        ],
         meta: { ms: Date.now() - startedAt, remaining: Math.max(0, DAILY_LIMIT - nextQuota.count), cached: true }
       });
     }
@@ -270,7 +303,14 @@ export default async function handler(req, res) {
       ok: true,
       mode,
       plan,
+      matches,
       aiAdvice,
+      agents: [
+        { name: "Cost Estimator", status: "done", detail: `₹${(plan.totalCost / 100000).toFixed(2)}L total` },
+        { name: "Gap & EMI Agent", status: "done", detail: `₹${plan.monthlyEmi.toLocaleString("en-IN")}/mo` },
+        { name: "Scholarship Matcher", status: "done", detail: `${matches.length} paths matched` },
+        { name: "Action Strategist", status: "done", detail: mode === "kraya-ai" ? "AI generated" : "Verified fallback" }
+      ],
       meta: { ms: Date.now() - startedAt, remaining: Math.max(0, DAILY_LIMIT - nextQuota.count), cached: false }
     });
   } catch (err) {
