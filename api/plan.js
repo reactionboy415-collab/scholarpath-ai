@@ -78,27 +78,66 @@ function releaseSlot() {
   }
 }
 
-// --- AGENT 1: Goal Parser & Cost Estimator ---
+// --- AGENT 1: Smart Goal Parser & Cost Estimator ---
 function agentCostEstimator(input) {
-  const g = (input.goal || "").toLowerCase();
+  const rawGoal = (input.goal || "").trim();
+  const g = rawGoal.toLowerCase();
+
   let stream = input.stream || "B.Tech / CS";
-  let annualTuition = Number(input.annualTuition || 150000);
-  let annualLiving = Number(input.annualLiving || 80000);
-  let years = Number(input.years || 4);
-  let familySavings = Number(input.familySavings || 250000);
-  let scholarships = Number(input.scholarships || 150000);
+  let annualTuition = 150000;
+  let annualLiving = 80000;
+  let years = 4;
+  let familySavings = input.useManual ? Number(input.familySavings ?? 0) : 0;
+  let scholarships = input.useManual ? Number(input.scholarships ?? 0) : 50000;
 
-  if (g.includes("mbbs") || g.includes("med") || g.includes("doctor")) {
-    stream = "MBBS / Medical"; annualTuition = 450000; annualLiving = 120000; years = 5;
-  } else if (g.includes("abroad") || g.includes("ms ") || g.includes("usa") || g.includes("uk")) {
-    stream = "MS Abroad"; annualTuition = 1600000; annualLiving = 900000; years = 2;
-  } else if (g.includes("bba") || g.includes("bcom") || g.includes("commerce")) {
-    stream = "BBA / Commerce"; annualTuition = 90000; annualLiving = 60000; years = 3;
-  }
+  if (input.useManual) {
+    annualTuition = Number(input.annualTuition || 150000);
+    annualLiving = Number(input.annualLiving || 80000);
+    years = Number(input.years || 4);
+  } else {
+    // 1. Detect program / stream & realistic default costs
+    if (g.includes("mbbs") || g.includes("med") || g.includes("doctor")) {
+      stream = "MBBS / Medical"; annualTuition = 450000; annualLiving = 120000; years = 5;
+    } else if (g.includes("abroad") || g.includes("ms ") || g.includes("usa") || g.includes("uk")) {
+      stream = "MS Abroad"; annualTuition = 1600000; annualLiving = 900000; years = 2;
+    } else if (g.includes("robotics") || g.includes("mechatronics")) {
+      stream = "Robotics Engineering"; annualTuition = 180000; annualLiving = 85000; years = 4;
+    } else if (g.includes("mechanical") || g.includes("civil") || g.includes("electrical") || g.includes("ece")) {
+      stream = "Engineering (Core)"; annualTuition = 140000; annualLiving = 75000; years = 4;
+    } else if (g.includes("ai") || g.includes("data science") || g.includes("ml") || g.includes("cs") || g.includes("b.tech") || g.includes("btech")) {
+      stream = g.includes("ai") ? "B.Tech AI & DS" : "B.Tech / CS";
+      annualTuition = 160000; annualLiving = 80000; years = 4;
+    } else if (g.includes("bba") || g.includes("bcom") || g.includes("commerce")) {
+      stream = "BBA / Commerce"; annualTuition = 90000; annualLiving = 60000; years = 3;
+    } else if (rawGoal) {
+      const cleanName = rawGoal.split(",")[0].trim();
+      stream = cleanName.replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 32);
+    }
 
-  const lakhMatch = g.match(/(\d+(?:\.\d+)?)\s*(?:l|lakh|lakhs)/i);
-  if (lakhMatch && g.includes("sav")) {
-    familySavings = Math.round(Number(lakhMatch[1]) * 100000);
+    // 2. Parse explicit years (e.g. "4 yrs", "3 years")
+    const yrMatch = g.match(/(\d+)\s*(?:yr|yrs|year|years)/i);
+    if (yrMatch) years = Math.min(6, Math.max(1, Number(yrMatch[1])));
+
+    // 3. Parse savings — supports "0 saving", "no savings", "2.5L savings", "50k savings"
+    if (/\b(?:0|zero|no)\s*(?:rs\.?|₹)?\s*sav/i.test(g)) {
+      familySavings = 0;
+    } else {
+      const lakhSav = g.match(/(\d+(?:\.\d+)?)\s*(?:l|lakh|lakhs)\s*sav/i);
+      const kSav = g.match(/(\d+(?:\.\d+)?)\s*k\s*sav/i);
+      const numSav = g.match(/(\d{4,})\s*sav/i);
+      if (lakhSav) familySavings = Math.round(Number(lakhSav[1]) * 100000);
+      else if (kSav) familySavings = Math.round(Number(kSav[1]) * 1000);
+      else if (numSav) familySavings = Math.round(Number(numSav[1]));
+      else if (input.familySavings !== undefined) familySavings = Number(input.familySavings);
+    }
+
+    // 4. Parse scholarships (e.g. "0 scholarship", "1L scholarship")
+    if (/\b(?:0|zero|no)\s*scholar/i.test(g)) {
+      scholarships = 0;
+    } else {
+      const lakhSch = g.match(/(\d+(?:\.\d+)?)\s*(?:l|lakh|lakhs)\s*scholar/i);
+      if (lakhSch) scholarships = Math.round(Number(lakhSch[1]) * 100000);
+    }
   }
 
   const totalTuition = annualTuition * years;
