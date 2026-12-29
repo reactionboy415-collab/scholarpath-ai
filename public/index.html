@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarPath AI — Student College Cost & Loan Planner</title>
+  <meta name="description" content="Calculate real college costs, scholarship gaps, and education loan EMIs with transparent math and practical AI mentorship." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-display: "Space Grotesk", system-ui, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #050814;
+      --bg-card: rgba(14, 19, 34, 0.78);
+      --bg-input: rgba(6, 9, 18, 0.9);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f4f7fb;
+      --text-muted: #98a2b8;
+      --text-soft: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --nav-bg: rgba(9, 13, 25, 0.72);
+      --btn-bg: #f8fafc;
+      --btn-text: #060913;
+      --grid-line: rgba(255, 255, 255, 0.03);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f4ef;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-input: #efeee8;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(2, 132, 199, 0.32);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --good: #059669;
+      --warn: #d97706;
+      --bad: #e11d48;
+      --nav-bg: rgba(255, 255, 255, 0.78);
+      --btn-bg: #0f172a;
+      --btn-text: #ffffff;
+      --grid-line: rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.35s var(--ease), color 0.3s var(--ease);
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .glow {
+      position: fixed;
+      width: 520px; height: 520px;
+      top: -180px; left: 50%; transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 70%);
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      padding: 0 16px;
+    }
+    .nav {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px 9px 18px;
+      border-radius: 999px;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-dot {
+      width: 26px; height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .theme-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+    .pill-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease), opacity 0.2s;
+    }
+    .pill-cta:hover:not(:disabled) { transform: translateY(-1px); }
+
+    .run-btn.is-processing {
+      background: linear-gradient(110deg, #0f172a 25%, #1e293b 45%, #0f172a 65%);
+      background-size: 220% 100%;
+      color: #f8fafc;
+      border-color: rgba(56, 189, 248, 0.55);
+      animation: shimmer 1.3s linear infinite;
+      cursor: wait;
+    }
+    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+    .spinner {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #38bdf8;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hero {
+      text-align: center;
+      padding: 64px 0 38px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.9rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      margin-bottom: 14px;
+    }
+    h1 span {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 24px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .wb-grid {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 48px;
+    }
+    .wb-grid > *, .panel, .metrics > *, .row2 > * { min-width: 0; }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(20px);
+    }
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .preset-btn.active, .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .run-btn { width: 100%; padding: 12px; font-size: 0.92rem; margin-top: 6px; }
+    .status-line { margin-top: 8px; font-size: 0.75rem; color: var(--text-soft); text-align: center; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .m-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+    .m-k { font-size: 0.72rem; color: var(--text-soft); margin-bottom: 4px; }
+    .m-v { font-family: var(--font-display); font-size: 1.28rem; font-weight: 700; }
+    .m-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .chart-wrap {
+      height: 260px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .ai-box {
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.06);
+      margin-bottom: 14px;
+    }
+    .ai-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .ai-box p { font-size: 0.91rem; line-height: 1.6; }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ghost-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { border-color: var(--border-strong); }
+
+    footer {
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+    footer a { color: var(--text-muted); text-decoration: none; }
+
+    @media (max-width: 960px) {
+      .wb-grid { grid-template-columns: minmax(0, 1fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      header { padding: 0 10px; top: 10px; }
+      .nav { padding: 7px 10px 7px 14px; }
+      .brand { font-size: 0.9rem; }
+      .nav .pill-cta { padding: 7px 12px; font-size: 0.75rem; }
+      .wrap { padding: 0 12px; }
+      .panel { padding: 16px 14px; }
+      .row2 { grid-template-columns: 1fr; gap: 0; }
+      .metrics { gap: 8px; }
+      .m-v { font-size: 1.12rem; }
+      .chart-wrap { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="glow"></div>
+
+  <header>
+    <nav class="nav">
+      <a class="brand" href="#">
+        <span class="brand-dot">S</span>
+        ScholarPath AI
+      </a>
+      <div class="nav-right">
+        <button id="themeToggle" class="theme-btn" title="Toggle Theme">☀️</button>
+        <a href="#planner" class="pill-cta">Plan Now ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge">Cosmo Hacks 2026 • Middle/High School Division</div>
+      <h1>Plan your degree.<br />Shrink the <span>loan gap.</span></h1>
+      <p>Estimate true college costs, subtract family savings and scholarships, calculate exact loan EMIs, and get a practical AI financial aid action plan.</p>
+    </section>
+
+    <section id="planner" class="wb-grid">
+      <div class="panel">
+        <div class="panel-title">Student Inputs</div>
+
+        <div class="presets">
+          <button class="preset-btn active" data-preset="btech">B.Tech / CS</button>
+          <button class="preset-btn" data-preset="mbbs">Medical</button>
+          <button class="preset-btn" data-preset="abroad">Study Abroad</button>
+        </div>
+
+        <div class="field">
+          <label>Program / Stream</label>
+          <input id="stream" type="text" value="B.Tech / CS" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Annual Tuition (₹)</label>
+            <input id="annualTuition" type="number" value="150000" min="0" step="5000" />
+          </div>
+          <div class="field">
+            <label>Annual Living (₹)</label>
+            <input id="annualLiving" type="number" value="80000" min="0" step="5000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Degree Years</label>
+            <input id="years" type="number" value="4" min="1" max="6" />
+          </div>
+          <div class="field">
+            <label>Family Savings (₹)</label>
+            <input id="familySavings" type="number" value="250000" min="0" step="10000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Scholarships (₹)</label>
+            <input id="scholarships" type="number" value="150000" min="0" step="10000" />
+          </div>
+          <div class="field">
+            <label>Loan Rate (% p.a.)</label>
+            <input id="loanRatePct" type="number" value="9.5" min="0" max="18" step="0.25" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Loan Repayment Tenure (Years)</label>
+          <input id="loanTenureYears" type="number" value="7" min="1" max="15" />
+        </div>
+
+        <button id="runBtn" class="pill-cta run-btn">Generate Funding Plan →</button>
+        <div class="status-line" id="statusLine">Ready • Deterministic Math + AI Mentor</div>
+      </div>
+
+      <div class="panel">
+        <div class="metrics">
+          <div class="m-card">
+            <div class="m-k">Total Cost</div>
+            <div class="m-v" id="mCost">₹9.20L</div>
+            <div class="m-s" id="mCostSub">Tuition + Living</div>
+          </div>
+          <div class="m-card">
+            <div class="m-k">Funding Gap</div>
+            <div class="m-v" id="mGap" style="color:var(--warn);">₹5.20L</div>
+            <div class="m-s" id="mGapSub">Loan needed</div>
+          </div>
+          <div class="m-card">
+            <div class="m-k">Monthly EMI</div>
+            <div class="m-v" id="mEmi" style="color:var(--accent);">₹8,499</div>
+            <div class="m-s" id="mEmiSub">7 yrs @ 9.5%</div>
+          </div>
+          <div class="m-card">
+            <div class="m-k">Total Interest</div>
+            <div class="m-v" id="mInt" style="color:var(--bad);">₹1.94L</div>
+            <div class="m-s">Over loan tenure</div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="costChart"></canvas>
+        </div>
+
+        <div class="ai-box">
+          <div class="ai-head">
+            <span>AI Financial Aid Mentor</span>
+            <span id="modeBadge">Mode: ready</span>
+          </div>
+          <p id="aiAdvice">Click <strong>Generate Funding Plan</strong> to see your exact funding gap, EMI breakdown, and actionable steps to lower borrowing.</p>
+        </div>
+
+        <div class="actions-row">
+          <span id="metaInfo" style="font-size:0.76rem;color:var(--text-soft);">Educational Estimate • Verify official college fees & loan terms</span>
+          <button id="csvBtn" class="ghost-btn">Download CSV ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>ScholarPath AI • Built by Chirag Rathi • Educational Tool Only</span>
+      <div style="display:flex;gap:16px;">
+        <a href="https://chiragrathi.is-a.dev/" target="_blank" rel="noreferrer">Portfolio</a>
+        <a href="https://github.com/reactionboy415-collab" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let chart = null;
+    let lastPlan = null;
+
+    const themeToggle = $("themeToggle");
+    const savedTheme = localStorage.getItem("sp_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    themeToggle.onclick = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("sp_theme", next);
+      themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
+      if (lastPlan) renderChart(lastPlan);
+    };
+
+    const PRESETS = {
+      btech:  { stream: "B.Tech / CS", annualTuition: 150000, annualLiving: 80000, years: 4, familySavings: 250000, scholarships: 150000, loanRatePct: 9.5, loanTenureYears: 7 },
+      mbbs:   { stream: "MBBS / Medical", annualTuition: 450000, annualLiving: 120000, years: 5, familySavings: 800000, scholarships: 300000, loanRatePct: 9.0, loanTenureYears: 10 },
+      abroad: { stream: "MS Abroad", annualTuition: 1600000, annualLiving: 900000, years: 2, familySavings: 1200000, scholarships: 600000, loanRatePct: 10.5, loanTenureYears: 8 }
+    };
+
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const p = PRESETS[b.dataset.preset];
+        Object.keys(p).forEach((k) => { $(k).value = p[k]; });
+        runPlan();
+      };
+    });
+
+    const fmtLakh = (v) => v >= 100000 ? `₹${(v / 100000).toFixed(2)}L` : `₹${Math.round(v).toLocaleString("en-IN")}`;
+
+    function renderChart(p) {
+      const ctx = $("costChart").getContext("2d");
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const tick = dark ? "#98a2b8" : "#475569";
+      const grid = dark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)";
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Total Cost", "Family Savings", "Scholarships", "Loan Gap", "Total Interest"],
+          datasets: [{
+            label: "Amount (INR)",
+            data: [p.totalCost, p.familySavings, p.scholarships, p.fundingGap, p.totalInterest],
+            backgroundColor: ["#818cf8", "#34d399", "#38bdf8", "#fbbf24", "#fb7185"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tick } },
+            y: { grid: { color: grid }, ticks: { color: tick, callback: (v) => fmtLakh(v) } }
+          }
+        }
+      });
+    }
+
+    async function runPlan() {
+      const btn = $("runBtn");
+      btn.disabled = true;
+      btn.classList.add("is-processing");
+      btn.innerHTML = `<span class="spinner"></span> Analyzing as processing...`;
+      $("statusLine").textContent = "Calculating funding gap & AI action plan...";
+      try {
+        const res = await fetch("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            stream: $("stream").value,
+            annualTuition: Number($("annualTuition").value),
+            annualLiving: Number($("annualLiving").value),
+            years: Number($("years").value),
+            familySavings: Number($("familySavings").value),
+            scholarships: Number($("scholarships").value),
+            loanRatePct: Number($("loanRatePct").value),
+            loanTenureYears: Number($("loanTenureYears").value)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { $("statusLine").textContent = data.error || "Error"; return; }
+        const p = data.plan;
+        lastPlan = p;
+        $("mCost").textContent = fmtLakh(p.totalCost);
+        $("mCostSub").textContent = `${fmtLakh(p.totalTuition)} + ${fmtLakh(p.totalLiving)}`;
+        $("mGap").textContent = fmtLakh(p.fundingGap);
+        $("mGapSub").textContent = p.fundingGap === 0 ? "Fully funded" : "Loan needed";
+        $("mEmi").textContent = `₹${p.monthlyEmi.toLocaleString("en-IN")}`;
+        $("mEmiSub").textContent = `${p.loanTenureYears} yrs @ ${p.loanRatePct}%`;
+        $("mInt").textContent = fmtLakh(p.totalInterest);
+        $("aiAdvice").textContent = data.aiAdvice;
+        $("modeBadge").textContent = `Mode: ${data.mode}`;
+        $("metaInfo").textContent = `${p.stream} (${p.years} yrs) • ${data.meta.ms} ms`;
+        $("statusLine").textContent = `Done • ${data.meta.remaining} plans left today`;
+        renderChart(p);
+      } catch (e) {
+        $("statusLine").textContent = e.message;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("is-processing");
+        btn.textContent = "Generate Funding Plan →";
+      }
+    }
+
+    $("runBtn").onclick = runPlan;
+    $("csvBtn").onclick = () => {
+      if (!lastPlan) return;
+      const p = lastPlan;
+      const rows = [
+        ["Metric", "Value (INR)"],
+        ["Program", p.stream],
+        ["Years", p.years],
+        ["Total Tuition", p.totalTuition],
+        ["Total Living", p.totalLiving],
+        ["Total Cost", p.totalCost],
+        ["Family Savings", p.familySavings],
+        ["Scholarships", p.scholarships],
+        ["Funding Gap (Loan)", p.fundingGap],
+        ["Monthly EMI", p.monthlyEmi],
+        ["Total Interest", p.totalInterest]
+      ];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+      a.download = "scholarpath-plan.csv";
+      a.click();
+    };
+
+    runPlan();
+  </script>
+</body>
+</html>
