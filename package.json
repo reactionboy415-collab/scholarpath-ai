@@ -1,0 +1,9 @@
+{
+  "name": "scholarpath-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Smart college cost planner, scholarship gap analyzer, and education loan EMI explorer for students.",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
