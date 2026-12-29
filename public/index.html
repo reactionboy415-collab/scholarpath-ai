@@ -1,61 +1,46 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScholarPath AI — Student College Cost & Loan Planner</title>
-  <meta name="description" content="Calculate real college costs, scholarship gaps, and education loan EMIs with transparent math and practical AI mentorship." />
+  <title>ScholarPath AI — Agentic College Funding Planner</title>
+  <meta name="description" content="Editorial, agentic student financial aid planner. Estimate costs, calculate EMI, match scholarships, and get a clear action plan." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
-      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-sans: "Inter", system-ui, sans-serif;
       --font-display: "Space Grotesk", system-ui, sans-serif;
-      --font-serif: "Instrument Serif", Georgia, serif;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    [data-theme="dark"] {
-      --bg: #050814;
-      --bg-card: rgba(14, 19, 34, 0.78);
-      --bg-input: rgba(6, 9, 18, 0.9);
-      --border: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(56, 189, 248, 0.35);
-      --text: #f4f7fb;
-      --text-muted: #98a2b8;
-      --text-soft: #64748b;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --good: #34d399;
-      --warn: #fbbf24;
-      --bad: #fb7185;
-      --nav-bg: rgba(9, 13, 25, 0.72);
-      --btn-bg: #f8fafc;
-      --btn-text: #060913;
-      --grid-line: rgba(255, 255, 255, 0.03);
+    [data-theme="light"] {
+      --bg: #eaeae6;
+      --bg-card: rgba(255, 255, 255, 0.72);
+      --bg-input: #f5f5f2;
+      --ink: #0b0b0c;
+      --muted: #52525b;
+      --soft: #71717a;
+      --line: rgba(11, 11, 12, 0.14);
+      --line-soft: rgba(11, 11, 12, 0.08);
+      --btn-bg: #0b0b0c;
+      --btn-text: #ffffff;
     }
 
-    [data-theme="light"] {
-      --bg: #f5f4ef;
-      --bg-card: rgba(255, 255, 255, 0.9);
-      --bg-input: #efeee8;
-      --border: rgba(15, 23, 42, 0.1);
-      --border-strong: rgba(2, 132, 199, 0.32);
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-soft: #64748b;
-      --accent: #0284c7;
-      --accent-2: #4f46e5;
-      --good: #059669;
-      --warn: #d97706;
-      --bad: #e11d48;
-      --nav-bg: rgba(255, 255, 255, 0.78);
-      --btn-bg: #0f172a;
-      --btn-text: #ffffff;
-      --grid-line: rgba(15, 23, 42, 0.04);
+    [data-theme="dark"] {
+      --bg: #0a0a0c;
+      --bg-card: rgba(20, 20, 24, 0.78);
+      --bg-input: #141418;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --soft: #71717a;
+      --line: rgba(255, 255, 255, 0.14);
+      --line-soft: rgba(255, 255, 255, 0.08);
+      --btn-bg: #f4f4f5;
+      --btn-text: #0a0a0c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,241 +48,302 @@
     body {
       font-family: var(--font-sans);
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
+      color: var(--ink);
+      line-height: 1.5;
       transition: background 0.35s var(--ease), color 0.3s var(--ease);
     }
 
-    .ambient {
+    /* Editorial Orbital Arcs & Monochrome Spheres (Mr L Production inspired) */
+    .orbit-bg {
       position: fixed;
       inset: 0;
-      pointer-events: none;
       z-index: 0;
-      background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 64px 64px;
+      pointer-events: none;
+      overflow: hidden;
     }
-    .glow {
+    .orbit-bg svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.75;
+    }
+    .sphere {
       position: fixed;
-      width: 520px; height: 520px;
-      top: -180px; left: 50%; transform: translateX(-50%);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 70%);
-      filter: blur(90px);
       pointer-events: none;
       z-index: 0;
+      background: radial-gradient(circle at 32% 30%, #e4e4e7 0%, #52525b 42%, #09090b 86%);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s linear;
+    }
+    .sphere-sm {
+      width: 140px; height: 140px;
+      top: 170px; left: 10%;
+    }
+    .sphere-lg {
+      width: 340px; height: 340px;
+      top: 80px; right: -110px;
+    }
+    .sphere-floor {
+      width: 520px; height: 520px;
+      bottom: -360px; left: -120px;
     }
 
     .wrap {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 22px;
     }
 
+    /* Minimal Centered Editorial Nav */
     header {
       position: sticky;
-      top: 14px;
+      top: 0;
       z-index: 40;
-      padding: 0 16px;
+      padding: 18px 22px;
     }
     .nav {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px 9px 18px;
-      border-radius: 999px;
-      background: var(--nav-bg);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      gap: 12px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       text-decoration: none;
-      color: var(--text);
+      color: var(--ink);
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .brand-dot {
-      width: 26px; height: 26px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 0.85rem;
-      font-weight: 800;
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+    .nav-sep { color: var(--line); }
+
     .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .theme-btn {
       width: 34px; height: 34px;
       border-radius: 50%;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
-    .pill-cta {
+    .pill-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 8px 18px;
+      gap: 8px;
+      padding: 10px 20px;
       border-radius: 999px;
       background: var(--btn-bg);
       color: var(--btn-text);
-      text-decoration: none;
       font-size: 0.84rem;
       font-weight: 600;
+      text-decoration: none;
       border: 1px solid transparent;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       transition: transform 0.2s var(--ease), opacity 0.2s;
     }
-    .pill-cta:hover:not(:disabled) { transform: translateY(-1px); }
-
-    .run-btn.is-processing {
-      background: linear-gradient(110deg, #0f172a 25%, #1e293b 45%, #0f172a 65%);
-      background-size: 220% 100%;
-      color: #f8fafc;
-      border-color: rgba(56, 189, 248, 0.55);
-      animation: shimmer 1.3s linear infinite;
-      cursor: wait;
-    }
-    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+    .pill-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .pill-btn.is-processing { opacity: 0.85; cursor: wait; }
     .spinner {
       width: 14px; height: 14px;
       border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.25);
-      border-top-color: #38bdf8;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
       animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Hero (Mr L Production Typography) */
     .hero {
-      text-align: center;
-      padding: 64px 0 38px;
-    }
-    .badge {
-      display: inline-flex;
+      min-height: 76vh;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 7px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: rgba(56, 189, 248, 0.08);
-      color: var(--accent);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 0 36px;
+      position: relative;
+    }
+    .side-tag {
+      position: absolute;
+      left: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      border-left: 1.5px solid var(--ink);
+      padding-left: 12px;
+      text-align: left;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      margin-bottom: 18px;
+      line-height: 1.7;
+      color: var(--muted);
     }
     h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.2rem, 5vw, 3.9rem);
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.035em;
-      margin-bottom: 14px;
+      font-size: clamp(2.8rem, 8.2vw, 6.2rem);
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
     }
-    h1 span {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      color: var(--accent);
+    .star-o {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.82em;
+      height: 0.82em;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.56em;
+      vertical-align: middle;
+      margin: 0 0.04em 0.12em;
     }
-    .hero p {
-      max-width: 580px;
-      margin: 0 auto 24px;
-      color: var(--text-muted);
-      font-size: 1rem;
-    }
-
-    .wb-grid {
-      display: grid;
-      grid-template-columns: 380px minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-      margin-bottom: 48px;
-    }
-    .wb-grid > *, .panel, .metrics > *, .row2 > * { min-width: 0; }
-
-    .panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px;
-      backdrop-filter: blur(20px);
-    }
-    .panel-title {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .presets {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
+    .hero-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--muted);
       margin-bottom: 16px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      width: min(520px, 92%);
     }
-    .preset-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-muted);
+    .hero-sub {
+      max-width: 460px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    /* Simple 1-Line Agent Command Bar */
+    .cmd-bar {
+      width: min(640px, 100%);
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+      margin-bottom: 14px;
+    }
+    .cmd-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      outline: none;
+      min-width: 0;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      color: var(--muted);
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s var(--ease);
+      transition: all 0.2s;
     }
-    .preset-btn.active, .preset-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(56, 189, 248, 0.14);
+    .chip:hover, .chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
     }
 
-    .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .field { margin-bottom: 12px; }
-    label {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      font-weight: 500;
+    /* 4-Agent Pipeline Strip */
+    .section { padding: 42px 0; }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
     }
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-family: var(--font-sans);
-      outline: none;
+    .agent-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      transition: border-color 0.25s, transform 0.25s;
     }
-    input:focus, select:focus { border-color: var(--accent); }
-    .run-btn { width: 100%; padding: 12px; font-size: 0.92rem; margin-top: 6px; }
-    .status-line { margin-top: 8px; font-size: 0.75rem; color: var(--text-soft); text-align: center; }
+    .agent-card.running { border-color: var(--ink); transform: translateY(-2px); }
+    .agent-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--soft);
+      margin-bottom: 6px;
+    }
+    .agent-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+    .agent-detail { font-size: 0.78rem; color: var(--muted); }
 
+    /* Output Grid */
+    .out-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+      min-width: 0;
+    }
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -305,216 +351,245 @@
       margin-bottom: 16px;
     }
     .m-card {
-      padding: 14px;
+      padding: 13px;
       border-radius: 14px;
       background: var(--bg-input);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line-soft);
     }
-    .m-k { font-size: 0.72rem; color: var(--text-soft); margin-bottom: 4px; }
-    .m-v { font-family: var(--font-display); font-size: 1.28rem; font-weight: 700; }
-    .m-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .m-k { font-size: 0.7rem; color: var(--soft); margin-bottom: 4px; }
+    .m-v { font-family: var(--font-display); font-size: 1.24rem; font-weight: 700; }
 
     .chart-wrap {
-      height: 260px;
-      padding: 12px;
+      height: 240px;
+      padding: 10px;
       border-radius: 14px;
       background: var(--bg-input);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
+      border: 1px solid var(--line-soft);
+      margin-bottom: 14px;
     }
 
     .ai-box {
-      padding: 16px 18px;
+      padding: 16px;
       border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: rgba(56, 189, 248, 0.06);
-      margin-bottom: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg-input);
+      margin-bottom: 12px;
     }
     .ai-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--accent);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--soft);
       margin-bottom: 6px;
     }
-    .ai-box p { font-size: 0.91rem; line-height: 1.6; }
+    .ai-box p { font-size: 0.9rem; line-height: 1.6; }
 
-    .actions-row {
+    .match-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .match-item:last-child { border-bottom: none; }
+    .match-title {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .ghost-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
-      font-size: 0.78rem;
+      gap: 8px;
       font-weight: 600;
-      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
     }
-    .ghost-btn:hover { border-color: var(--border-strong); }
+    .match-est { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+    .match-tip { font-size: 0.82rem; color: var(--muted); }
+
+    details.tune {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    details.tune summary { cursor: pointer; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+    .tune-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tune-grid label { display: block; font-size: 0.7rem; margin-bottom: 3px; }
+    .tune-grid input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-input);
+      color: var(--ink);
+      font-size: 0.84rem;
+    }
 
     footer {
-      padding: 28px 0 42px;
-      border-top: 1px solid var(--border);
+      padding: 32px 0 46px;
+      margin-top: 28px;
+      border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
       font-size: 0.8rem;
-      color: var(--text-soft);
+      color: var(--soft);
     }
-    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a { color: var(--muted); text-decoration: none; }
 
     @media (max-width: 960px) {
-      .wb-grid { grid-template-columns: minmax(0, 1fr); }
+      .side-tag, .nav-links, .nav-sep { display: none; }
+      .agents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .out-grid { grid-template-columns: minmax(0, 1fr); }
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sphere-lg { width: 220px; height: 220px; right: -90px; }
     }
-    @media (max-width: 540px) {
-      header { padding: 0 10px; top: 10px; }
-      .nav { padding: 7px 10px 7px 14px; }
-      .brand { font-size: 0.9rem; }
-      .nav .pill-cta { padding: 7px 12px; font-size: 0.75rem; }
+    @media (max-width: 560px) {
+      header { padding: 12px 12px; }
       .wrap { padding: 0 12px; }
-      .panel { padding: 16px 14px; }
-      .row2 { grid-template-columns: 1fr; gap: 0; }
-      .metrics { gap: 8px; }
-      .m-v { font-size: 1.12rem; }
-      .chart-wrap { height: 220px; }
+      .nav .pill-btn { padding: 7px 13px; font-size: 0.76rem; }
+      .cmd-bar { flex-direction: column; border-radius: 20px; }
+      .cmd-bar .pill-btn { width: 100%; }
+      .tune-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sphere-sm { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient"></div>
-  <div class="glow"></div>
+  <div class="orbit-bg">
+    <svg viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+      <circle cx="960" cy="400" r="560" stroke="var(--line)" stroke-width="1" />
+      <circle cx="380" cy="600" r="640" stroke="var(--line-soft)" stroke-width="1" />
+    </svg>
+  </div>
+  <div class="sphere sphere-sm" id="sp1"></div>
+  <div class="sphere sphere-lg" id="sp2"></div>
+  <div class="sphere sphere-floor" id="sp3"></div>
 
   <header>
     <nav class="nav">
       <a class="brand" href="#">
-        <span class="brand-dot">S</span>
-        ScholarPath AI
+        <span>✦</span> ScholarPath AI
       </a>
+      <div class="nav-links">
+        <a href="#" class="active">Home</a>
+        <span class="nav-sep">|</span>
+        <a href="#agents">Agents</a>
+        <span class="nav-sep">|</span>
+        <a href="#planner">Planner</a>
+      </div>
       <div class="nav-right">
-        <button id="themeToggle" class="theme-btn" title="Toggle Theme">☀️</button>
-        <a href="#planner" class="pill-cta">Plan Now ↗</a>
+        <button id="themeToggle" class="theme-btn" title="Toggle Theme">☾</button>
+        <a href="#planner" class="pill-btn">Launch Agent →</a>
       </div>
     </nav>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <div class="badge">Cosmo Hacks 2026 • Middle/High School Division</div>
-      <h1>Plan your degree.<br />Shrink the <span>loan gap.</span></h1>
-      <p>Estimate true college costs, subtract family savings and scholarships, calculate exact loan EMIs, and get a practical AI financial aid action plan.</p>
-    </section>
+      <div class="side-tag">BUILD<br />PLAN<br />GROW</div>
+      <h1>PLAN SMART<br />FUND M<span class="star-o">✦</span>RE</h1>
+      <div class="hero-kicker">Turn college goals into a clear funding plan</div>
+      <p class="hero-sub">One prompt. Four specialized agents estimate tuition, calculate loan EMI, match scholarships, and build your step-by-step roadmap.</p>
 
-    <section id="planner" class="wb-grid">
-      <div class="panel">
-        <div class="panel-title">Student Inputs</div>
-
-        <div class="presets">
-          <button class="preset-btn active" data-preset="btech">B.Tech / CS</button>
-          <button class="preset-btn" data-preset="mbbs">Medical</button>
-          <button class="preset-btn" data-preset="abroad">Study Abroad</button>
-        </div>
-
-        <div class="field">
-          <label>Program / Stream</label>
-          <input id="stream" type="text" value="B.Tech / CS" />
-        </div>
-
-        <div class="row2">
-          <div class="field">
-            <label>Annual Tuition (₹)</label>
-            <input id="annualTuition" type="number" value="150000" min="0" step="5000" />
-          </div>
-          <div class="field">
-            <label>Annual Living (₹)</label>
-            <input id="annualLiving" type="number" value="80000" min="0" step="5000" />
-          </div>
-        </div>
-
-        <div class="row2">
-          <div class="field">
-            <label>Degree Years</label>
-            <input id="years" type="number" value="4" min="1" max="6" />
-          </div>
-          <div class="field">
-            <label>Family Savings (₹)</label>
-            <input id="familySavings" type="number" value="250000" min="0" step="10000" />
-          </div>
-        </div>
-
-        <div class="row2">
-          <div class="field">
-            <label>Scholarships (₹)</label>
-            <input id="scholarships" type="number" value="150000" min="0" step="10000" />
-          </div>
-          <div class="field">
-            <label>Loan Rate (% p.a.)</label>
-            <input id="loanRatePct" type="number" value="9.5" min="0" max="18" step="0.25" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Loan Repayment Tenure (Years)</label>
-          <input id="loanTenureYears" type="number" value="7" min="1" max="15" />
-        </div>
-
-        <button id="runBtn" class="pill-cta run-btn">Generate Funding Plan →</button>
-        <div class="status-line" id="statusLine">Ready • Deterministic Math + AI Mentor</div>
+      <div class="cmd-bar">
+        <input id="goalInput" type="text" placeholder="e.g., B.Tech CS, 4 yrs, 2.5L savings..." value="B.Tech CS, 4 yrs, 2.5L savings" />
+        <button id="runBtn" class="pill-btn">Run Agents →</button>
       </div>
 
-      <div class="panel">
-        <div class="metrics">
-          <div class="m-card">
-            <div class="m-k">Total Cost</div>
-            <div class="m-v" id="mCost">₹9.20L</div>
-            <div class="m-s" id="mCostSub">Tuition + Living</div>
+      <div class="preset-row">
+        <button class="chip active" data-preset="btech">B.Tech / CS</button>
+        <button class="chip" data-preset="mbbs">MBBS / Medical</button>
+        <button class="chip" data-preset="abroad">MS Abroad</button>
+        <button class="chip" data-preset="bba">BBA / Commerce</button>
+      </div>
+    </section>
+
+    <section id="agents" class="section">
+      <div class="agents-grid" id="agentGrid">
+        <div class="agent-card" data-idx="0">
+          <div class="agent-top"><span>Agent 01</span><span class="st">Ready</span></div>
+          <div class="agent-name">Cost Estimator</div>
+          <div class="agent-detail">Tuition + living forecast</div>
+        </div>
+        <div class="agent-card" data-idx="1">
+          <div class="agent-top"><span>Agent 02</span><span class="st">Ready</span></div>
+          <div class="agent-name">Gap & EMI Agent</div>
+          <div class="agent-detail">Exact loan & interest math</div>
+        </div>
+        <div class="agent-card" data-idx="2">
+          <div class="agent-top"><span>Agent 03</span><span class="st">Ready</span></div>
+          <div class="agent-name">Scholarship Matcher</div>
+          <div class="agent-detail">Shrinks your borrowing gap</div>
+        </div>
+        <div class="agent-card" data-idx="3">
+          <div class="agent-top"><span>Agent 04</span><span class="st">Ready</span></div>
+          <div class="agent-name">Action Strategist</div>
+          <div class="agent-detail">AI roadmap + safety guard</div>
+        </div>
+      </div>
+
+      <div id="planner" class="out-grid">
+        <div class="panel">
+          <div class="metrics">
+            <div class="m-card"><div class="m-k">Total Cost</div><div class="m-v" id="mCost">₹9.20L</div></div>
+            <div class="m-card"><div class="m-k">Loan Gap</div><div class="m-v" id="mGap">₹5.20L</div></div>
+            <div class="m-card"><div class="m-k">Monthly EMI</div><div class="m-v" id="mEmi">₹8,499</div></div>
+            <div class="m-card"><div class="m-k">Total Interest</div><div class="m-v" id="mInt">₹1.94L</div></div>
           </div>
-          <div class="m-card">
-            <div class="m-k">Funding Gap</div>
-            <div class="m-v" id="mGap" style="color:var(--warn);">₹5.20L</div>
-            <div class="m-s" id="mGapSub">Loan needed</div>
+
+          <div class="chart-wrap">
+            <canvas id="costChart"></canvas>
           </div>
-          <div class="m-card">
-            <div class="m-k">Monthly EMI</div>
-            <div class="m-v" id="mEmi" style="color:var(--accent);">₹8,499</div>
-            <div class="m-s" id="mEmiSub">7 yrs @ 9.5%</div>
+
+          <div class="ai-box">
+            <div class="ai-head">
+              <span>Agent 04 • Strategy Summary</span>
+              <span id="modeBadge">Ready</span>
+            </div>
+            <p id="aiAdvice">Enter your goal above and hit <strong>Run Agents →</strong> to watch the 4-agent pipeline compute your exact funding roadmap.</p>
           </div>
-          <div class="m-card">
-            <div class="m-k">Total Interest</div>
-            <div class="m-v" id="mInt" style="color:var(--bad);">₹1.94L</div>
-            <div class="m-s">Over loan tenure</div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="statusLine" style="font-size:0.76rem;color:var(--soft);">Educational estimate • Verify official fees & loan terms</span>
+            <button id="csvBtn" class="chip">Download CSV ↓</button>
           </div>
         </div>
 
-        <div class="chart-wrap">
-          <canvas id="costChart"></canvas>
-        </div>
-
-        <div class="ai-box">
-          <div class="ai-head">
-            <span>AI Financial Aid Mentor</span>
-            <span id="modeBadge">Mode: ready</span>
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:1.05rem;margin-bottom:8px;">Matched Aid & Shortcuts</div>
+          <div id="matchList">
+            <div class="match-item">
+              <div class="match-title"><span>National Merit / Need Portal</span><span class="match-est">₹25k–75k/yr</span></div>
+              <div class="match-tip">Apply early with income & mark sheets.</div>
+            </div>
+            <div class="match-item">
+              <div class="match-title"><span>College Merit Waiver</span><span class="match-est">10%–50% tuition</span></div>
+              <div class="match-tip">Submit separate financial aid forms with admission.</div>
+            </div>
+            <div class="match-item">
+              <div class="match-title"><span>Campus Work-Study</span><span class="match-est">₹5k–12k/mo</span></div>
+              <div class="match-tip">Offsets living costs without adding loan interest.</div>
+            </div>
           </div>
-          <p id="aiAdvice">Click <strong>Generate Funding Plan</strong> to see your exact funding gap, EMI breakdown, and actionable steps to lower borrowing.</p>
-        </div>
 
-        <div class="actions-row">
-          <span id="metaInfo" style="font-size:0.76rem;color:var(--text-soft);">Educational Estimate • Verify official college fees & loan terms</span>
-          <button id="csvBtn" class="ghost-btn">Download CSV ↓</button>
+          <details class="tune">
+            <summary>Fine-tune numbers (optional)</summary>
+            <div class="tune-grid">
+              <div><label>Tuition/yr (₹)</label><input id="annualTuition" type="number" value="150000" /></div>
+              <div><label>Living/yr (₹)</label><input id="annualLiving" type="number" value="80000" /></div>
+              <div><label>Years</label><input id="years" type="number" value="4" min="1" max="6" /></div>
+              <div><label>Savings (₹)</label><input id="familySavings" type="number" value="250000" /></div>
+              <div><label>Scholarship (₹)</label><input id="scholarships" type="number" value="150000" /></div>
+              <div><label>Loan %</label><input id="loanRatePct" type="number" value="9.5" step="0.25" /></div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
     <footer>
-      <span>ScholarPath AI • Built by Chirag Rathi • Educational Tool Only</span>
+      <span>ScholarPath AI • Cosmo Hacks 2026 (Middle/High School Division) • Built by Chirag Rathi</span>
       <div style="display:flex;gap:16px;">
         <a href="https://chiragrathi.is-a.dev/" target="_blank" rel="noreferrer">Portfolio</a>
         <a href="https://github.com/reactionboy415-collab" target="_blank" rel="noreferrer">GitHub</a>
@@ -527,31 +602,47 @@
     let chart = null;
     let lastPlan = null;
 
+    // Theme Toggle
     const themeToggle = $("themeToggle");
-    const savedTheme = localStorage.getItem("sp_theme") || "dark";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    const saved = localStorage.getItem("sp_ed_theme") || "light";
+    document.documentElement.setAttribute("data-theme", saved);
+    themeToggle.textContent = saved === "light" ? "☾" : "☀";
     themeToggle.onclick = () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("sp_theme", next);
-      themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("sp_ed_theme", next);
+      themeToggle.textContent = next === "light" ? "☾" : "☀";
       if (lastPlan) renderChart(lastPlan);
     };
 
+    // Subtle scroll parallax on monochrome spheres
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      $("sp1").style.transform = `translateY(${y * 0.12}px)`;
+      $("sp2").style.transform = `translateY(${-y * 0.08}px)`;
+      $("sp3").style.transform = `translateX(${y * 0.06}px)`;
+    }, { passive: true });
+
     const PRESETS = {
-      btech:  { stream: "B.Tech / CS", annualTuition: 150000, annualLiving: 80000, years: 4, familySavings: 250000, scholarships: 150000, loanRatePct: 9.5, loanTenureYears: 7 },
-      mbbs:   { stream: "MBBS / Medical", annualTuition: 450000, annualLiving: 120000, years: 5, familySavings: 800000, scholarships: 300000, loanRatePct: 9.0, loanTenureYears: 10 },
-      abroad: { stream: "MS Abroad", annualTuition: 1600000, annualLiving: 900000, years: 2, familySavings: 1200000, scholarships: 600000, loanRatePct: 10.5, loanTenureYears: 8 }
+      btech:  { goal: "B.Tech CS, 4 yrs, 2.5L savings", annualTuition: 150000, annualLiving: 80000, years: 4, familySavings: 250000, scholarships: 150000, loanRatePct: 9.5 },
+      mbbs:   { goal: "MBBS Medical, 5 yrs, 8L savings", annualTuition: 450000, annualLiving: 120000, years: 5, familySavings: 800000, scholarships: 300000, loanRatePct: 9.0 },
+      abroad: { goal: "MS Abroad, 2 yrs, 12L savings", annualTuition: 1600000, annualLiving: 900000, years: 2, familySavings: 1200000, scholarships: 600000, loanRatePct: 10.5 },
+      bba:    { goal: "BBA Commerce, 3 yrs, 2L savings", annualTuition: 90000, annualLiving: 60000, years: 3, familySavings: 200000, scholarships: 50000, loanRatePct: 9.5 }
     };
 
-    document.querySelectorAll(".preset-btn").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        const p = PRESETS[b.dataset.preset];
-        Object.keys(p).forEach((k) => { $(k).value = p[k]; });
-        runPlan();
+    document.querySelectorAll(".chip[data-preset]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".chip[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        $("goalInput").value = p.goal;
+        $("annualTuition").value = p.annualTuition;
+        $("annualLiving").value = p.annualLiving;
+        $("years").value = p.years;
+        $("familySavings").value = p.familySavings;
+        $("scholarships").value = p.scholarships;
+        $("loanRatePct").value = p.loanRatePct;
+        runAgents();
       };
     });
 
@@ -559,19 +650,20 @@
 
     function renderChart(p) {
       const ctx = $("costChart").getContext("2d");
-      const dark = document.documentElement.getAttribute("data-theme") === "dark";
-      const tick = dark ? "#98a2b8" : "#475569";
-      const grid = dark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)";
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const tick = isDark ? "#a1a1aa" : "#52525b";
+      const grid = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.07)";
       if (chart) chart.destroy();
       chart = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: ["Total Cost", "Family Savings", "Scholarships", "Loan Gap", "Total Interest"],
+          labels: ["Total Cost", "Savings", "Scholarships", "Loan Gap", "Interest"],
           datasets: [{
-            label: "Amount (INR)",
             data: [p.totalCost, p.familySavings, p.scholarships, p.fundingGap, p.totalInterest],
-            backgroundColor: ["#818cf8", "#34d399", "#38bdf8", "#fbbf24", "#fb7185"],
-            borderRadius: 8
+            backgroundColor: isDark
+              ? ["#f4f4f5", "#a1a1aa", "#71717a", "#52525b", "#3f3f46"]
+              : ["#0b0b0c", "#3f3f46", "#52525b", "#71717a", "#a1a1aa"],
+            borderRadius: 6
           }]
         },
         options: {
@@ -586,53 +678,71 @@
       });
     }
 
-    async function runPlan() {
+    function setAgentState(idx, statusText, running = false) {
+      const card = document.querySelector(`.agent-card[data-idx="${idx}"]`);
+      if (!card) return;
+      card.querySelector(".st").textContent = statusText;
+      card.classList.toggle("running", running);
+    }
+
+    async function runAgents() {
       const btn = $("runBtn");
       btn.disabled = true;
       btn.classList.add("is-processing");
       btn.innerHTML = `<span class="spinner"></span> Analyzing as processing...`;
-      $("statusLine").textContent = "Calculating funding gap & AI action plan...";
+      [0, 1, 2, 3].forEach((i) => setAgentState(i, i === 0 ? "Running..." : "Queued", i === 0));
+
       try {
         const res = await fetch("/api/plan", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            stream: $("stream").value,
+            goal: $("goalInput").value,
             annualTuition: Number($("annualTuition").value),
             annualLiving: Number($("annualLiving").value),
             years: Number($("years").value),
             familySavings: Number($("familySavings").value),
             scholarships: Number($("scholarships").value),
             loanRatePct: Number($("loanRatePct").value),
-            loanTenureYears: Number($("loanTenureYears").value)
+            loanTenureYears: 7
           })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) { $("statusLine").textContent = data.error || "Error"; return; }
+
         const p = data.plan;
         lastPlan = p;
+        data.agents.forEach((a, i) => {
+          setAgentState(i, "Done", false);
+          document.querySelector(`.agent-card[data-idx="${i}"] .agent-detail`).textContent = a.detail;
+        });
+
         $("mCost").textContent = fmtLakh(p.totalCost);
-        $("mCostSub").textContent = `${fmtLakh(p.totalTuition)} + ${fmtLakh(p.totalLiving)}`;
         $("mGap").textContent = fmtLakh(p.fundingGap);
-        $("mGapSub").textContent = p.fundingGap === 0 ? "Fully funded" : "Loan needed";
         $("mEmi").textContent = `₹${p.monthlyEmi.toLocaleString("en-IN")}`;
-        $("mEmiSub").textContent = `${p.loanTenureYears} yrs @ ${p.loanRatePct}%`;
         $("mInt").textContent = fmtLakh(p.totalInterest);
         $("aiAdvice").textContent = data.aiAdvice;
-        $("modeBadge").textContent = `Mode: ${data.mode}`;
-        $("metaInfo").textContent = `${p.stream} (${p.years} yrs) • ${data.meta.ms} ms`;
-        $("statusLine").textContent = `Done • ${data.meta.remaining} plans left today`;
+        $("modeBadge").textContent = data.mode;
+        $("statusLine").textContent = `${p.stream} (${p.years} yrs) • ${data.meta.ms} ms • ${data.meta.remaining} plans left today`;
+
+        $("matchList").innerHTML = data.matches.map((m) => `
+          <div class="match-item">
+            <div class="match-title"><span>${m.name}</span><span class="match-est">${m.est}</span></div>
+            <div class="match-tip">${m.tip}</div>
+          </div>
+        `).join("");
+
         renderChart(p);
-      } catch (e) {
-        $("statusLine").textContent = e.message;
+      } catch (err) {
+        $("statusLine").textContent = err.message;
       } finally {
         btn.disabled = false;
         btn.classList.remove("is-processing");
-        btn.textContent = "Generate Funding Plan →";
+        btn.textContent = "Run Agents →";
       }
     }
 
-    $("runBtn").onclick = runPlan;
+    $("runBtn").onclick = runAgents;
     $("csvBtn").onclick = () => {
       if (!lastPlan) return;
       const p = lastPlan;
@@ -640,22 +750,20 @@
         ["Metric", "Value (INR)"],
         ["Program", p.stream],
         ["Years", p.years],
-        ["Total Tuition", p.totalTuition],
-        ["Total Living", p.totalLiving],
         ["Total Cost", p.totalCost],
-        ["Family Savings", p.familySavings],
+        ["Savings", p.familySavings],
         ["Scholarships", p.scholarships],
-        ["Funding Gap (Loan)", p.fundingGap],
+        ["Loan Gap", p.fundingGap],
         ["Monthly EMI", p.monthlyEmi],
         ["Total Interest", p.totalInterest]
       ];
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
-      a.download = "scholarpath-plan.csv";
+      a.download = "scholarpath-agent-plan.csv";
       a.click();
     };
 
-    runPlan();
+    runAgents();
   </script>
 </body>
 </html>
